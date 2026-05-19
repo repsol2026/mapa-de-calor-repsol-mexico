@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matriz de Riesgo PLD/FT — Repsol México</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #F5F4F0; --surface: #FFFFFF; --surface2: #F0EFE9;
+    --border: rgba(0,0,0,0.10); --border-strong: rgba(0,0,0,0.18);
+    --text: #1A1917; --text-muted: #6B6A66; --text-faint: #9E9D99;
+    --accent: #D4001A; --font: 'IBM Plex Sans', sans-serif; --mono: 'IBM Plex Mono', monospace;
+    --radius: 6px; --radius-lg: 10px; --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 16px rgba(0,0,0,0.05);
+  }
+  body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; font-size: 14px; line-height: 1.6; }
+
+  header { background: var(--text); padding: 18px 40px; display: flex; align-items: center; justify-content: space-between; }
+  .logo-badge { background: var(--accent); color: #fff; font-size: 11px; font-weight: 600; letter-spacing: 0.12em; padding: 4px 10px; border-radius: 3px; text-transform: uppercase; }
+  .header-left { display: flex; align-items: center; gap: 14px; }
+  .header-title { color: #fff; font-size: 14px; font-weight: 400; }
+  .header-title span { color: rgba(255,255,255,0.35); margin: 0 8px; }
+  .header-meta { color: rgba(255,255,255,0.38); font-size: 11px; font-family: var(--mono); }
+
+  .tab-bar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 40px; display: flex; }
+  .tab-btn { font-family: var(--font); font-size: 13px; font-weight: 400; color: var(--text-muted); background: none; border: none; border-bottom: 2px solid transparent; padding: 13px 18px; cursor: pointer; transition: color 0.15s, border-color 0.15s; }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--text); border-bottom-color: var(--accent); font-weight: 500; }
+
+  main { padding: 30px 40px; max-width: 1100px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .section-head { margin-bottom: 18px; }
+  .section-head h2 { font-size: 15px; font-weight: 500; margin-bottom: 3px; }
+  .section-head p { font-size: 12px; color: var(--text-muted); }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  thead th { background: var(--surface2); font-size: 10.5px; font-weight: 500; color: var(--text-muted); text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; letter-spacing: 0.05em; text-transform: uppercase; }
+  tbody td { padding: 7px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: #FAFAF8; }
+
+  input[type="text"] { width: 100%; font-family: var(--font); font-size: 12.5px; padding: 5px 8px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--surface); color: var(--text); transition: border-color 0.15s, box-shadow 0.15s; }
+  input[type="text"]:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(212,0,26,0.08); }
+
+  select { font-family: var(--font); font-size: 12.5px; padding: 5px 6px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--surface); color: var(--text); width: 66px; cursor: pointer; }
+  select:focus { outline: none; border-color: var(--accent); }
+
+  .badge { font-size: 10px; font-weight: 500; padding: 3px 9px; border-radius: 20px; display: inline-block; white-space: nowrap; font-family: var(--mono); }
+
+  .btn-del { background: none; border: 1px solid transparent; color: var(--text-faint); cursor: pointer; font-size: 17px; line-height: 1; padding: 2px 6px; border-radius: 4px; transition: color 0.15s, background 0.15s; }
+  .btn-del:hover { color: #D94040; background: #FFF0F0; }
+
+  .btn-add { font-family: var(--font); font-size: 12.5px; padding: 8px 16px; border: 1px dashed var(--border-strong); border-radius: var(--radius); cursor: pointer; background: transparent; color: var(--text-muted); margin-top: 14px; display: inline-flex; align-items: center; gap: 6px; transition: background 0.15s, color 0.15s; }
+  .btn-add:hover { background: var(--surface); color: var(--text); }
+
+  .maps-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 28px; }
+
+  .map-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; box-shadow: var(--shadow); }
+  .map-card-title { font-size: 13px; font-weight: 500; margin-bottom: 2px; }
+  .map-card-sub { font-size: 11px; color: var(--text-muted); margin-bottom: 16px; }
+
+  .hm-outer { display: flex; gap: 4px; align-items: flex-end; }
+  .hm-yaxis { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 9.5px; color: var(--text-faint); letter-spacing: 0.08em; text-transform: uppercase; padding-bottom: 26px; flex-shrink: 0; }
+  .hm-ylabels { display: flex; flex-direction: column-reverse; justify-content: space-between; height: 250px; padding-bottom: 26px; flex-shrink: 0; }
+  .hm-ylabel { font-size: 9px; color: var(--text-muted); text-align: right; width: 48px; line-height: 1.2; }
+  .hm-main { flex: 1; min-width: 0; }
+  .hm-grid { display: grid; grid-template-columns: repeat(5,1fr); gap: 2px; height: 250px; }
+  .hm-cell { border-radius: 4px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px; padding: 2px; position: relative; cursor: default; transition: filter 0.12s; }
+  .hm-cell:hover { filter: brightness(0.88); }
+  .hm-dot { width: 19px; height: 19px; border-radius: 50%; background: rgba(0,0,0,0.14); display: flex; align-items: center; justify-content: center; font-size: 8px; font-weight: 600; font-family: var(--mono); }
+  .hm-xlabels { display: grid; grid-template-columns: repeat(5,1fr); gap: 2px; margin-top: 5px; }
+  .hm-xlabel { font-size: 9px; color: var(--text-muted); text-align: center; line-height: 1.3; }
+  .hm-xtitle { text-align: center; font-size: 9.5px; color: var(--text-faint); margin-top: 5px; letter-spacing: 0.08em; text-transform: uppercase; }
+
+  .tip { position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); background: #1A1917; color: #fff; font-size: 10px; padding: 5px 9px; border-radius: 5px; z-index: 100; pointer-events: none; display: none; width: 200px; text-align: center; line-height: 1.4; }
+  .hm-cell:hover .tip { display: block; }
+
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 22px; }
+  .leg-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text-muted); }
+  .leg-sq { width: 10px; height: 10px; border-radius: 2px; }
+
+  .compare-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; box-shadow: var(--shadow); }
+  .compare-title { font-size: 13px; font-weight: 500; margin-bottom: 14px; }
+  .comp-row { display: grid; grid-template-columns: 36px 1fr 78px 22px 78px; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border); }
+  .comp-row:last-child { border-bottom: none; }
+  .comp-head { font-size: 10px; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.06em; }
+  .comp-arrow { text-align: center; color: var(--text-faint); font-size: 13px; }
+  .comp-name { font-size: 11px; color: var(--text-muted); line-height: 1.4; }
+
+  hr { border: none; border-top: 1px solid var(--border); margin: 26px 0; }
+
+  @media print {
+    header, .tab-bar { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .tab-bar { display: none; }
+    .panel { display: block !important; }
+    .btn-add, .btn-del { display: none; }
+    .hm-cell, .badge { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <div class="logo-badge">Repsol</div>
+    <div class="header-title">Matriz de Riesgo PLD/FT <span>|</span> México</div>
+  </div>
+  <div class="header-meta">21-00003DC · EBR art. 18 VII LFPIORPI</div>
+</header>
+
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="showTab('editor',this)">Editor de riesgos</button>
+  <button class="tab-btn" onclick="showTab('mapas',this)">Mapas de calor</button>
+</div>
+
+<main>
+
+<div id="panel-editor" class="panel active">
+  <div class="section-head">
+    <h2>Riesgos identificados</h2>
+    <p>Edita el ID, la descripción y los valores de probabilidad e impacto. Los mapas se actualizan automáticamente al cambiar de pestaña.</p>
+  </div>
+  <div class="card">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Descripción del riesgo</th>
+          <th>P. inh.</th>
+          <th>I. inh.</th>
+          <th>Zona inh.</th>
+          <th>P. res.</th>
+          <th>I. res.</th>
+          <th>Zona res.</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="riskBody"></tbody>
+    </table>
+  </div>
+  <button class="btn-add" onclick="addRisk()">
+    <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 1v10M1 6h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    Agregar riesgo
+  </button>
+</div>
+
+<div id="panel-mapas" class="panel">
+  <div class="legend">
+    <div class="leg-item"><div class="leg-sq" style="background:#4DB896"></div>Bajo</div>
+    <div class="leg-item"><div class="leg-sq" style="background:#F5C040"></div>Moderado</div>
+    <div class="leg-item"><div class="leg-sq" style="background:#E8821A"></div>Alto</div>
+    <div class="leg-item"><div class="leg-sq" style="background:#D94040"></div>Muy alto</div>
+    <div class="leg-item"><div class="leg-sq" style="background:#8B1A1A"></div>Crítico</div>
+  </div>
+
+  <div class="maps-grid">
+    <div class="map-card">
+      <p class="map-card-title">Riesgo inherente</p>
+      <p class="map-card-sub">Antes de la aplicación de controles</p>
+      <div class="hm-outer">
+        <div class="hm-yaxis">Impacto</div>
+        <div class="hm-ylabels">
+          <div class="hm-ylabel">Muy bajo</div><div class="hm-ylabel">Bajo</div>
+          <div class="hm-ylabel">Medio</div><div class="hm-ylabel">Alto</div>
+          <div class="hm-ylabel">Muy alto</div>
+        </div>
+        <div class="hm-main">
+          <div class="hm-grid" id="grid-inh"></div>
+          <div class="hm-xlabels">
+            <div class="hm-xlabel">Muy baja</div><div class="hm-xlabel">Baja</div>
+            <div class="hm-xlabel">Media</div><div class="hm-xlabel">Alta</div>
+            <div class="hm-xlabel">Muy alta</div>
+          </div>
+          <div class="hm-xtitle">Probabilidad</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="map-card">
+      <p class="map-card-title">Riesgo residual</p>
+      <p class="map-card-sub">Después de la aplicación de controles</p>
+      <div class="hm-outer">
+        <div class="hm-yaxis">Impacto</div>
+        <div class="hm-ylabels">
+          <div class="hm-ylabel">Muy bajo</div><div class="hm-ylabel">Bajo</div>
+          <div class="hm-ylabel">Medio</div><div class="hm-ylabel">Alto</div>
+          <div class="hm-ylabel">Muy alto</div>
+        </div>
+        <div class="hm-main">
+          <div class="hm-grid" id="grid-res"></div>
+          <div class="hm-xlabels">
+            <div class="hm-xlabel">Muy baja</div><div class="hm-xlabel">Baja</div>
+            <div class="hm-xlabel">Media</div><div class="hm-xlabel">Alta</div>
+            <div class="hm-xlabel">Muy alta</div>
+          </div>
+          <div class="hm-xtitle">Probabilidad</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="compare-card">
+    <p class="compare-title">Comparativa inherente → residual</p>
+    <div class="comp-row" style="padding-bottom:8px">
+      <div class="comp-head"></div>
+      <div class="comp-head">Riesgo</div>
+      <div class="comp-head" style="text-align:center">Inherente</div>
+      <div></div>
+      <div class="comp-head" style="text-align:center">Residual</div>
+    </div>
+    <div id="comp-list"></div>
+  </div>
+</div>
+
+</main>
+
+<script>
+const ZONE = (p,i) => {
+  const s = p*i;
+  if(s<=2)  return {bg:'#4DB896',text:'#0D4A33',label:'Bajo'};
+  if(s<=6)  return {bg:'#F5C040',text:'#5C3A00',label:'Moderado'};
+  if(s<=12) return {bg:'#E8821A',text:'#3D1E00',label:'Alto'};
+  if(s<=20) return {bg:'#D94040',text:'#4A0808',label:'Muy alto'};
+  return           {bg:'#8B1A1A',text:'#FFE5E5',label:'Crítico'};
+};
+
+let risks = [
+  {id:'R1', name:'Operaciones en efectivo por actividad vulnerable (art. 17 LFPIORPI)', pi:3, ii:4, pr:2, ir:2},
+  {id:'R2', name:'Tercero en lista OFAC / ONU sin detección previa en due diligence',   pi:2, ii:5, pr:1, ir:3},
+  {id:'R3', name:'Cliente o usuario PEP no identificado como tal',                       pi:3, ii:5, pr:2, ir:3},
+  {id:'R4', name:'Transacciones fraccionadas para eludir umbral de aviso',               pi:3, ii:4, pr:2, ir:3},
+  {id:'R5', name:'Pagos a cuentas en paraísos fiscales o países no cooperantes',         pi:2, ii:4, pr:1, ir:3},
+  {id:'R6', name:'Omisión del aviso ante la UIF dentro del plazo legal',                 pi:2, ii:5, pr:1, ir:4},
+];
+
+function badge(p,i){
+  const z=ZONE(p,i);
+  return `<span class="badge" style="background:${z.bg};color:${z.text}">${z.label}</span>`;
+}
+function opts(val,key,idx){
+  return `<select onchange="risks[${idx}].${key}=+this.value;renderBadges()">${[1,2,3,4,5].map(n=>`<option value="${n}"${n==val?' selected':''}>${n}</option>`).join('')}</select>`;
+}
+function renderTable(){
+  document.getElementById('riskBody').innerHTML = risks.map((r,i)=>`
+    <tr>
+      <td><input type="text" value="${r.id}" style="width:48px;font-family:var(--mono);font-size:12px" oninput="risks[${i}].id=this.value"></td>
+      <td><input type="text" value="${r.name.replace(/"/g,'&quot;')}" oninput="risks[${i}].name=this.value"></td>
+      <td>${opts(r.pi,'pi',i)}</td>
+      <td>${opts(r.ii,'ii',i)}</td>
+      <td id="bi${i}">${badge(r.pi,r.ii)}</td>
+      <td>${opts(r.pr,'pr',i)}</td>
+      <td>${opts(r.ir,'ir',i)}</td>
+      <td id="br${i}">${badge(r.pr,r.ir)}</td>
+      <td><button class="btn-del" onclick="risks.splice(${i},1);renderTable()" title="Eliminar">×</button></td>
+    </tr>`).join('');
+}
+function renderBadges(){
+  risks.forEach((r,i)=>{
+    const bi=document.getElementById('bi'+i);
+    const br=document.getElementById('br'+i);
+    if(bi) bi.innerHTML=badge(r.pi,r.ii);
+    if(br) br.innerHTML=badge(r.pr,r.ir);
+  });
+}
+function renderHeatmap(gridId,pKey,iKey){
+  const grid=document.getElementById(gridId);
+  if(!grid) return;
+  grid.innerHTML='';
+  for(let i=5;i>=1;i--){
+    for(let p=1;p<=5;p++){
+      const z=ZONE(p,i);
+      const here=risks.filter(r=>r[pKey]===p&&r[iKey]===i);
+      const tip=here.length ? here.map(r=>r.id+': '+r.name).join(' / ') : z.label+' — P:'+p+' · I:'+i;
+      const dots=here.map(r=>`<div class="hm-dot" style="color:${z.text}">${r.id}</div>`).join('');
+      const cell=document.createElement('div');
+      cell.className='hm-cell';
+      cell.style.background=z.bg;
+      cell.innerHTML=dots+`<div class="tip">${tip.length>100?tip.slice(0,97)+'…':tip}</div>`;
+      grid.appendChild(cell);
+    }
+  }
+}
+function renderCompare(){
+  const el=document.getElementById('comp-list');
+  if(!el) return;
+  el.innerHTML=risks.map(r=>{
+    const ci=ZONE(r.pi,r.ii), cr=ZONE(r.pr,r.ir);
+    return `<div class="comp-row">
+      <span class="badge" style="background:${cr.bg};color:${cr.text};font-size:9px">${r.id}</span>
+      <span class="comp-name">${r.name}</span>
+      <span class="badge" style="background:${ci.bg};color:${ci.text};display:block;text-align:center">${ci.label}</span>
+      <span class="comp-arrow">→</span>
+      <span class="badge" style="background:${cr.bg};color:${cr.text};display:block;text-align:center">${cr.label}</span>
+    </div>`;
+  }).join('');
+}
+function addRisk(){
+  risks.push({id:'R'+(risks.length+1),name:'Nuevo riesgo — edita la descripción',pi:1,ii:1,pr:1,ir:1});
+  renderTable();
+}
+function showTab(name,el){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('panel-'+name).classList.add('active');
+  if(name==='mapas'){
+    renderHeatmap('grid-inh','pi','ii');
+    renderHeatmap('grid-res','pr','ir');
+    renderCompare();
+  }
+}
+renderTable();
+</script>
+</body>
+</html>
